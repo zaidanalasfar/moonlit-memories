@@ -11,16 +11,34 @@
 </head>
 <body>
   <div class="sky-bg" aria-hidden="true"></div><div class="petals" id="petals" aria-hidden="true"></div>
-  <div class="floral floral-left" aria-hidden="true">🌷</div><div class="floral floral-right" aria-hidden="true">🌷</div>
+  <div class="floral floral-left" aria-hidden="true">
+  <img src="assets/images/tulip-bouquet.png" alt="">
+</div>
+<div class="floral floral-right" aria-hidden="true">
+  <img src="assets/images/tulip-bouquet.png" alt="">
+</div>
 
   <main>
     <section class="screen welcome active" id="welcome">
       <div class="ribbon">♡ &nbsp; A LITTLE GIFT FOR YOU &nbsp; ♡</div>
+<<<<<<< HEAD
+=======
+      <p class="eyebrow">Hasna Luqyana</p>
+>>>>>>> 96b3f84 (Update Moonlit Memories website)
       <h1 class="brand">Moonlit Memories</h1>
       <p class="script tagline">A little world made just for you, My Love ♡</p>
       <p class="intro">Hari ini, dunia kecil ini dibuat khusus untuk seseorang yang begitu istimewa.</p>
-      <div class="tulip-row" aria-hidden="true">🌷　🌷　🌷　🌷　🌷</div>
-      <button class="btn primary" data-go="login">Start Our Journey <span>♡</span></button>
+      <div class="tulip-row" aria-hidden="true">
+        <img src="assets/images/tulip-bouquet.png" alt="">
+        <img src="assets/images/tulip-bouquet.png" alt="">
+        <img src="assets/images/tulip-bouquet.png" alt="">
+        <img src="assets/images/tulip-bouquet.png" alt="">
+        <img src="assets/images/tulip-bouquet.png" alt="">
+      </div>
+
+<button class="btn primary" data-go="login">
+  Start Our Journey <span>♡</span>
+</button>
       <p class="tiny-note">made with love, just for you</p>
     </section>
 
@@ -39,7 +57,9 @@
 
     <section class="screen greeting" id="greeting">
       <div class="glass greeting-card">
-        <span class="eyebrow">TODAY IS YOUR DAY</span><div class="bouquet">💐</div>
+        <span class="eyebrow">TODAY IS YOUR DAY</span><div class="bouquet">
+  <img src="assets/images/tulip-bouquet.png" alt="">
+</div>
         <h2 class="script big-script">Happy Birthday,<br><span id="greetingName">My Love</span> ♡</h2>
         <p class="birthday-date" id="birthdayDate">A DAY AS SPECIAL AS YOU</p>
         <p class="message">Selamat ulang tahun, sayang. Semoga setiap langkahmu dipenuhi kebahagiaan, kesehatan, dan hal-hal indah. Terima kasih sudah hadir dan membuat hari-hariku terasa lebih berarti. Aku berharap semua impianmu perlahan menjadi nyata. I love you, always. ♡</p>
@@ -92,8 +112,80 @@
 </div>
 
       <p class="caption">our little moments, our forever story</p>
-      <div class="nav-row"><button class="btn secondary" data-go="memories">Back</button><button class="btn primary" data-go="letter">Read My Letter</button></div>
+      <div class="nav-row"><button class="btn secondary" data-go="memories">Back</button><button class="btn primary" data-go="poetry">Read My Poem ♡</button></div>
     </section>
+
+
+<section class="screen poetry-screen" id="poetry">
+
+  <p class="eyebrow">A STORY WRITTEN BY HEART</p>
+  <h2 class="script section-title">Our Little Poetry Book ♡</h2>
+
+  <p class="poetry-subtitle">
+    A little story about how I found you.
+  </p>
+
+  <div class="book-container">
+
+    <div class="poetry-book">
+
+      <div class="book-spread">
+
+        <div class="book-page left-page">
+          <div class="page-decoration">♡</div>
+          <p class="page-number">A LITTLE STORY</p>
+          <h3 class="script book-heading">For You,</h3>
+          <div class="book-flower">✿</div>
+          <p class="page-footer">written with love ♡</p>
+        </div>
+
+        <div class="book-page right-page">
+          <p class="page-number" id="poemPageNumber">PAGE 01</p>
+
+          <h3 class="script poem-heading" id="poemHeading">
+            Pada Pertemuan yang Tak Pernah Direncanakan
+          </h3>
+
+          <div class="poem-content" id="poemContent">
+            <p class="poem-line">
+              Siapa sangka semesta begitu pandai merangkai cerita,
+            </p>
+          </div>
+
+          <p class="page-footer">Moonlit Memories ♡</p>
+        </div>
+
+      </div>
+
+      <div class="book-spine"></div>
+
+    </div>
+
+  </div>
+
+  <p class="poetry-status" id="poetryStatus">
+    A little poem, made just for you ♡
+  </p>
+
+  <div class="poetry-controls">
+    <button class="btn secondary" id="poemPauseBtn">
+      Pause
+    </button>
+
+    <button class="btn primary" id="poemReplayBtn">
+      Replay ♡
+    </button>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn secondary" data-go="video">Back</button>
+    <button class="btn primary" data-go="letter">
+      Read My Letter ♡
+    </button>
+  </div>
+
+</section>
+
 
     <section class="screen letter-screen" id="letter">
       <p class="eyebrow">SOME WORDS FROM MY HEART</p><h2 class="script section-title">A Letter From My Heart ♡</h2>
@@ -108,16 +200,22 @@
         </article>
       </div>
       <p class="hint" id="letterHint">Ketuk amplopnya untuk membuka surat kecil ini.</p>
-      <div class="nav-row"><button class="btn secondary" data-go="video">Back</button><button class="btn primary" data-go="final">One Last Thing ♡</button></div>
+      <div class="nav-row"><button class="btn secondary" data-go="poetry">Back</button><button class="btn primary" data-go="final">One Last Thing ♡</button></div>
     </section>
 
     <section class="screen finale" id="final">
-      <p class="eyebrow">THE FINAL SURPRISE</p><div class="cake">🎂</div>
+      <p class="eyebrow">THE FINAL SURPRISE</p><div class="cake">
+  <img src="assets/images/cake.png" alt="">
+</div>
       <h2 class="script final-title">Happy Birthday,<br>My Love ♡</h2>
       <p class="final-copy">You are my favorite person, my happiest place, and my sweetest story.</p>
       <button class="btn primary" id="wishBtn">Make A Wish ♡</button>
       <p class="wish-message" id="wishMessage" hidden>Pejamkan mata, buat satu permohonan, dan semoga semesta mengaminkannya. I love you! ♡</p>
-      <div class="tulip-row">🌷　🌷　🌷</div>
+      <div class="tulip-row">
+  <img src="assets/images/tulip-bouquet.png" alt="">
+  <img src="assets/images/tulip-bouquet.png" alt="">
+  <img src="assets/images/tulip-bouquet.png" alt="">
+</div>
       <button class="text-btn" data-go="welcome">Replay our little journey ↻</button>
     </section>
   </main>
@@ -130,19 +228,48 @@
   <div class="track-info">
     <strong id="trackTitle">A song for you</strong>
 
-    <select id="trackSelect">
-      <option value="assets/music/about-you.mp3">
-        The 1975 - About You
-      </option>
+    <div class="custom-track-dropdown" id="customTrackDropdown">
 
-      <option value="assets/music/every-summertime.mp3">
-        NIKI - Every Summertime
-      </option>
+  <button
+    type="button"
+    class="track-dropdown-trigger"
+    id="trackDropdownTrigger"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+  >
+    <span id="selectedTrackName">The 1975 - About You</span>
+    <span class="dropdown-arrow">⌄</span>
+  </button>
 
-      <option value="assets/music/anything-you-want.mp3">
-        Reality Club - Anything You Want
-      </option>
-    </select>
+  <div
+    class="track-dropdown-menu"
+    id="trackDropdownMenu"
+    role="listbox"
+  >
+    <button type="button" class="track-option active"
+      data-value="assets/music/about-you.mp3">
+      The 1975 - About You
+    </button>
+
+    <button type="button" class="track-option"
+      data-value="assets/music/every-summertime.mp3">
+      NIKI - Every Summertime
+    </button>
+
+    <button type="button" class="track-option"
+      data-value="assets/music/anything-you-want.mp3">
+      Reality Club - Anything You Want
+    </button>
+  </div>
+
+</div>
+
+<!-- Select asli tetap dipertahankan untuk kompatibilitas JavaScript -->
+<select id="trackSelect" hidden>
+  <option value="assets/music/about-you.mp3">The 1975 - About You</option>
+  <option value="assets/music/every-summertime.mp3">NIKI - Every Summertime</option>
+  <option value="assets/music/anything-you-want.mp3">Reality Club - Anything You Want</option>
+</select>
 
     <div class="progress">
       <div class="progress-fill" id="progressFill"></div>
@@ -174,5 +301,5 @@
 
 
   <div class="lightbox" id="lightbox" aria-hidden="true"><button id="closeLightbox" aria-label="Close">×</button><img id="lightboxImage" alt="Memory preview"></div>
-  <script src="js/config.js"></script><script src="js/main.js"></script>
+  <script src="js/config.js"></script><script src="js/main.js"></script><script src="js/scratch.js"></script>
 </body></html>

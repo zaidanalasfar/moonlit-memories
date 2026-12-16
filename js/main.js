@@ -2,11 +2,42 @@
   const cfg = window.MOONLIT_CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const screens = [...document.querySelectorAll('.screen')];
-  function go(id) {
-    screens.forEach(s => s.classList.toggle('active', s.id === id));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (id === 'final') burstConfetti();
+function go(id) {
+  // Sembunyikan seluruh halaman dan reset animasi
+  screens.forEach(screen => {
+    screen.classList.remove('active');
+    screen.classList.remove('page-bounce');
+  });
+
+  // Ambil halaman tujuan
+  const target = document.getElementById(id);
+
+  if (!target) {
+    console.error('Halaman tidak ditemukan:', id);
+    return;
   }
+
+  // Tampilkan halaman tujuan
+  target.classList.add('active');
+  changeMusicForPage(id);
+
+  // Paksa browser memperbarui layout
+  void target.offsetWidth;
+
+  // Jalankan animasi bounce
+  target.classList.add('page-bounce');
+
+  // Kembali ke posisi atas
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+  // Jalankan confetti saat masuk halaman final
+  if (id === 'final') {
+    burstConfetti();
+  }
+}
   document.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.go)));
   $('unlockBtn').addEventListener('click', () => {
     const entered = $('password').value.trim();
@@ -53,20 +84,143 @@ function updateMusicTime() {
 function updateTrackInfo() {
   const option = trackSelect.options[trackSelect.selectedIndex];
 
-  $('trackTitle').textContent = option.text;
-  $('trackArtist').textContent = 'A little melody for you ♡';
+  const fileName = audio.src.split('/').pop();
+
+  const songNames = {
+    'about-you.mp3': 'About You',
+    'glue-song.mp3': 'Glue Song',
+    'sparks.mp3': 'Sparks'
+  };
+
+  $('trackTitle').textContent =
+    option?.text || songNames[fileName] || 'A song for you';
+
+  $('trackArtist').textContent =
+    'A little melody for you ♡';
 }
 
-// Play / Pause
+// ===== MUSIC FADE SYSTEM =====
+
+const normalMusicVolume = audio.volume;
+let fadeFrame = null;
+let resumeMusicAfterVideo = false;
+
+function fadeMusic(targetVolume, duration = 1000) {
+  return new Promise(resolve => {
+    if (fadeFrame) {
+      cancelAnimationFrame(fadeFrame);
+      fadeFrame = null;
+    }
+
+    const startVolume = audio.volume;
+    const startTime = performance.now();
+
+    function animateVolume(currentTime) {
+      const progress = Math.min(
+        (currentTime - startTime) / duration,
+        1
+      );
+
+      // Smooth fade
+      const eased = progress * progress * (3 - 2 * progress);
+
+      audio.volume =
+        startVolume + (targetVolume - startVolume) * eased;
+
+      if (progress < 1) {
+        fadeFrame = requestAnimationFrame(animateVolume);
+      } else {
+        audio.volume = targetVolume;
+        fadeFrame = null;
+        resolve();
+      }
+    }
+
+    fadeFrame = requestAnimationFrame(animateVolume);
+  });
+}
+
+// ===== AUTOMATIC MUSIC BY PAGE =====
+
+const pageMusic = {
+  greeting: 'assets/music/about-you.mp3',
+  memories: 'assets/music/glue-song.mp3',
+  video: 'assets/music/glue-song.mp3',
+  poetry: 'assets/music/sparks.mp3',
+  letter: 'assets/music/sparks.mp3',
+  final: 'assets/music/sparks.mp3'
+};
+
+let changingMusic = false;
+
+async function changeMusicForPage(pageId) {
+  const nextTrack = pageMusic[pageId];
+
+  if (!nextTrack) return;
+  if (audio.getAttribute('src') === nextTrack) return;
+  if (changingMusic) return;
+
+  changingMusic = true;
+  const wasPlaying = !audio.paused;
+
+  try {
+    if (wasPlaying) {
+      await fadeMusic(0, 900);
+      audio.pause();
+    }
+
+    audio.src = nextTrack;
+    audio.load();
+    trackSelect.value = nextTrack;
+    updateTrackInfo();
+
+    if (wasPlaying) {
+      audio.volume = 0;
+      await audio.play();
+      await fadeMusic(normalMusicVolume, 1500);
+    }
+  } catch (error) {
+    console.error('Music transition error:', error);
+  } finally {
+    changingMusic = false;
+  }
+}
+
+// ===== START MUSIC WHEN JOURNEY BEGINS =====
+
+const startJourneyBtn = document.querySelector(
+  '#welcome [data-go="login"]'
+);
+
+startJourneyBtn.addEventListener('click', async () => {
+  try {
+    audio.src = 'assets/music/about-you.mp3';
+    audio.load();
+
+    audio.volume = 0;
+    await audio.play();
+
+    await fadeMusic(normalMusicVolume, 1800);
+
+  } catch (error) {
+    console.error('Gagal memulai musik:', error);
+  }
+});
+
+// Play / Pause dengan fade
 playBtn.addEventListener('click', async () => {
   if (audio.paused) {
     try {
+      audio.volume = 0;
       await audio.play();
+
+      await fadeMusic(normalMusicVolume, 1000);
     } catch (error) {
       console.error('Audio error:', error);
       $('trackArtist').textContent = 'Periksa lokasi file musik ♡';
     }
   } else {
+    await fadeMusic(0, 1000);
     audio.pause();
   }
 });
@@ -109,8 +263,10 @@ trackSelect.addEventListener('change', async () => {
   updateTrackInfo();
 
   try {
-    await audio.play();
-  } catch (error) {
+  audio.volume = 0;
+  await audio.play();
+  await fadeMusic(normalMusicVolume, 1000);
+} catch (error) {
     console.error('Tidak bisa memutar lagu:', error);
     $('trackArtist').textContent = 'Klik tombol play untuk mencoba lagi ♡';
   }
@@ -128,13 +284,20 @@ updateMusicTime();
 
 
   // Love letter opens on tap.
-  $('openLetter').addEventListener('click', () => {
-    $('letterPaper').classList.toggle('open');
-    $('openLetter').classList.toggle('opened');
-    const opened = $('letterPaper').classList.contains('open');
-    $('letterPaper').setAttribute('aria-hidden', String(!opened));
-    $('letterHint').textContent = opened ? 'A little piece of my heart, just for you ♡' : 'Ketuk amplopnya untuk membuka surat kecil ini.';
-  });
+  const openLetter = document.getElementById('openLetter');
+const letterPaper = document.getElementById('letterPaper');
+const letterHint = document.getElementById('letterHint');
+
+openLetter.addEventListener('click', function () {
+  const isOpen = letterPaper.classList.toggle('open');
+
+  openLetter.classList.toggle('opened', isOpen);
+  letterPaper.setAttribute('aria-hidden', String(!isOpen));
+
+  letterHint.textContent = isOpen
+    ? 'A little piece of my heart, just for you ♡'
+    : 'Ketuk amplopnya untuk membuka surat kecil ini.';
+});
   // Photo lightbox. The displayed sample images can be replaced with personal photos.
   document.querySelectorAll('.polaroid').forEach(card => card.addEventListener('click', () => {
     $('lightboxImage').src = card.querySelector('img').src;
@@ -237,25 +400,53 @@ function burstConfetti() {
 
     p.appendChild(flower);
 
+        petals.appendChild(p);
+
     p.style.left = (Math.random() * 95) + '%';
     p.style.setProperty('--duration', (55 + Math.random() * 20) + 's');
     p.style.setProperty('--delay', (i * 3.2) + 's');
     p.style.setProperty('--drift', (Math.random() * 34 - 17) + 'px');
     p.style.setProperty('--spin', (Math.random() * 30 - 15) + 'deg');
-
-    petals.appendChild(p);
   }
+
+// ===== VIDEO DAN MUSIC AUTO TRANSITION =====
+
+const memoryVideos = document.querySelectorAll('.video-gallery video');
+
+memoryVideos.forEach(video => {
+  video.addEventListener('play', async () => {
+    if (!audio.paused) {
+      resumeMusicAfterVideo = true;
+      await fadeMusic(0, 1000);
+      audio.pause();
+    }
+  });
+
+  video.addEventListener('ended', async () => {
+  if (resumeMusicAfterVideo) {
+    resumeMusicAfterVideo = false;
+
+    try {
+      // Pastikan volume nol sebelum musik dilanjutkan
+      audio.volume = 0;
+
+      await audio.play();
+
+      // Kunci volume di nol sebelum memulai fade-in
+      audio.volume = 0;
+
+      // Fade-in bertahap selama 2 detik
+      await fadeMusic(normalMusicVolume, 2000);
+
+    } catch (error) {
+      console.error('Music resume error:', error);
+    }
+  }
+});
+});
+
 })();
 
-// Hentikan background music saat video diputar
-const memoryVideos = document.querySelectorAll('.video-gallery video');
-const bgMusic = document.getElementById('bgMusic');
-
-memoryVideos.forEach((video) => {
-  video.addEventListener('play', () => {
-    bgMusic.pause();
-  });
-});
 
 const musicPlayer = document.querySelector('.music-player');
 const hidePlayerBtn = document.getElementById('hidePlayerBtn');
@@ -266,6 +457,9 @@ showPlayerBtn.innerHTML = '♫';
 showPlayerBtn.setAttribute('aria-label', 'Show music player');
 
 document.body.appendChild(showPlayerBtn);
+// Player otomatis dalam keadaan minimize saat website dibuka
+musicPlayer.classList.add('hidden');
+showPlayerBtn.classList.remove('hidden');
 
 hidePlayerBtn.addEventListener('click', () => {
   musicPlayer.classList.add('hidden');
@@ -275,4 +469,409 @@ hidePlayerBtn.addEventListener('click', () => {
 showPlayerBtn.addEventListener('click', () => {
   musicPlayer.classList.remove('hidden');
   showPlayerBtn.classList.add('hidden');
+});
+
+
+/* ===== CUSTOM MUSIC DROPDOWN ===== */
+
+(() => {
+  const dropdown = document.getElementById('customTrackDropdown');
+  const trigger = document.getElementById('trackDropdownTrigger');
+  const menu = document.getElementById('trackDropdownMenu');
+  const selectedName = document.getElementById('selectedTrackName');
+  const originalSelect = document.getElementById('trackSelect');
+
+  if (!dropdown || !trigger || !menu || !originalSelect) return;
+
+  const options = [...menu.querySelectorAll('.track-option')];
+
+  function closeDropdown() {
+    dropdown.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function updateSelected(value) {
+    const option = options.find(item => item.dataset.value === value);
+    if (!option) return;
+
+    selectedName.textContent = option.textContent.trim();
+
+    options.forEach(item => {
+      const active = item === option;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  trigger.addEventListener('click', () => {
+    const isOpen = dropdown.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  options.forEach(option => {
+    option.addEventListener('click', () => {
+      const value = option.dataset.value;
+
+      originalSelect.value = value;
+
+      // Memicu event agar JavaScript music player lama tetap bekerja.
+      originalSelect.dispatchEvent(
+        new Event('change', { bubbles: true })
+      );
+
+      updateSelected(value);
+      closeDropdown();
+    });
+  });
+
+  document.addEventListener('click', event => {
+    if (!dropdown.contains(event.target)) {
+      closeDropdown();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeDropdown();
+      trigger.focus();
+    }
+  });
+
+  originalSelect.addEventListener('change', () => {
+    updateSelected(originalSelect.value);
+  });
+
+  updateSelected(originalSelect.value);
+})();
+
+
+/* =====================================
+   DIGITAL POETRY BOOK - SCRIPT
+===================================== */
+
+const poemStanzas = [
+  [
+    "Siapa sangka semesta begitu pandai merangkai cerita,",
+    "mempertemukan dua insan dalam sebuah ketidaksengajaan.",
+    "Tak ada salam yang direncanakan,",
+    "tak ada janji untuk saling mengenal.",
+    "Hanya canda yang sederhana,",
+    "dan tawa yang mengalir tanpa beban."
+  ],
+  [
+    "Awalnya kita hanyalah dua orang",
+    "yang lebih sering saling menggoda daripada saling memahami.",
+    "Teman, namun terasa seperti musuh,",
+    "selalu ada alasan untuk berdebat,",
+    "selalu ada cerita untuk saling mengejek.",
+    "Namun ternyata,",
+    "di balik setiap candaan itu,",
+    "diam-diam tumbuh rasa yang tak pernah diminta."
+  ],
+  [
+    "Entah sejak kapan",
+    "wajahmu menjadi pemandangan yang ingin selalu kulihat.",
+    "Tatapanmu yang teduh,",
+    "senyummu yang sederhana,",
+    "dan sifatmu yang begitu rupawan di mataku,",
+    "perlahan membuat hatiku memilihmu",
+    "tanpa pernah meminta izin pada logika."
+  ],
+  [
+    "Kamu adalah tawa di hari-hari yang melelahkan.",
+    "Kelucuanmu mampu menghapus segala penat,",
+    "membuat dunia terasa lebih ringan untuk dijalani.",
+    "Namun aku juga tahu,",
+    "di balik senyum itu ada air mata",
+    "yang kadang jatuh karena hal-hal kecil,",
+    "atau mungkin karena luka yang tak pernah sempat kau ceritakan.",
+    "Saat itulah aku berharap,",
+    "aku bisa menjadi tempatmu bersandar,",
+    "menghapus setiap tangis yang hadir,",
+    "dan meyakinkanmu bahwa kamu tidak sendiri."
+  ],
+  [
+    "Aku tak ingin hadir hanya ketika matahari bersinar.",
+    "Aku ingin tetap di sisimu saat hujan datang,",
+    "menemanimu ketika bahagia,",
+    "menggenggam tanganmu ketika sedih,",
+    "dan berjalan bersamamu melewati setiap langkah kehidupan."
+  ],
+  [
+    "Sebab sejak mengenalmu,",
+    "aku mengerti bahwa bahagia bukanlah tentang tempat yang indah,",
+    "melainkan tentang dengan siapa perjalanan itu dijalani."
+  ],
+  [
+    "Terima kasih kepada ketidaksengajaan",
+    "yang mempertemukan kita.",
+    "Terima kasih kepada setiap candaan",
+    "yang berubah menjadi perhatian.",
+    "Dan terima kasih kepada waktu",
+    "yang mengubah dua hati yang dulu saling bertolak belakang",
+    "menjadi dua jiwa yang kini saling mencintai."
+  ],
+  [
+    "Jika suatu hari nanti seseorang bertanya",
+    "kapan aku mulai mencintaimu,",
+    "aku mungkin tak akan mampu menjawab dengan pasti.",
+    "Karena cinta itu tidak datang sekaligus,",
+    "ia tumbuh perlahan,",
+    "di sela tawa, di balik pertengkaran,",
+    "di setiap perhatian kecil yang kau berikan."
+  ],
+  [
+    "Dan hingga hari ini,",
+    "aku hanya memiliki satu harapan sederhana:",
+    "semoga aku tetap menjadi orang",
+    "yang menemanimu tertawa,",
+    "mengusap air matamu saat dunia terasa berat,",
+    "dan berjalan berdampingan denganmu",
+    "hingga cerita yang berawal dari sebuah kebetulan ini",
+    "menjadi kisah yang tak lagi memiliki akhir."
+  ]
+];
+
+const poemContent = document.getElementById("poemContent");
+const poemHeading = document.getElementById("poemHeading");
+const poemPageNumber = document.getElementById("poemPageNumber");
+const poemStatus = document.getElementById("poetryStatus");
+const poemPauseBtn = document.getElementById("poemPauseBtn");
+const poemReplayBtn = document.getElementById("poemReplayBtn");
+const poemBook = document.querySelector(".book-spread");
+
+let poemStanzaIndex = 0;
+let poemLineIndex = 0;
+let poemPageCount = 1;
+let poemTimer = null;
+let poemPaused = false;
+let poemStarted = false;
+
+const poemHeadings = [
+  "Sebuah Pertemuan",
+  "Dari Candaan Menjadi Rasa",
+  "Tanpa Kusadari",
+  "Tempatmu Bersandar",
+  "Dalam Setiap Keadaan",
+  "Arti Sebuah Bahagia",
+  "Terima Kasih, Semesta",
+  "Cinta yang Tumbuh Perlahan",
+  "Satu Harapan Sederhana"
+];
+
+
+function showPoemLine() {
+  if (poemPaused) return;
+
+  if (poemStanzaIndex >= poemStanzas.length) {
+    finishPoem();
+    return;
+  }
+
+  const stanza = poemStanzas[poemStanzaIndex];
+  const isMobile = window.matchMedia("(max-width: 700px)").matches;
+
+  // Judul bait
+  if (poemLineIndex === 0) {
+    poemHeading.textContent = poemHeadings[poemStanzaIndex];
+
+    if (isMobile) {
+      poemPageNumber.textContent =
+        "PAGE " + String(poemStanzaIndex + 1).padStart(2, "0");
+    } else {
+      // Bait baru dimulai pada halaman baru
+      if (poemStanzaIndex > 0) {
+        poemPageCount++;
+      }
+
+      poemPageNumber.textContent =
+        "PAGE " + String(poemPageCount).padStart(2, "0");
+
+      poemContent.replaceChildren();
+    }
+  }
+
+  // DESKTOP: buku dengan fade-in dan pergantian halaman otomatis
+  if (!isMobile) {
+    const line = document.createElement("p");
+    line.className = "poem-line";
+    line.textContent = stanza[poemLineIndex];
+
+    poemContent.appendChild(line);
+
+    // Periksa apakah kalimat melebihi ruang halaman
+    if (poemContent.scrollHeight > poemContent.clientHeight) {
+      line.remove();
+
+      // Pindah ke halaman berikutnya
+      poemPageCount++;
+      poemPageNumber.textContent =
+        "PAGE " + String(poemPageCount).padStart(2, "0");
+
+      poemContent.replaceChildren();
+      poemContent.appendChild(line);
+    }
+
+    // Animasi fade-in
+    line.animate(
+      [
+        { opacity: 0, transform: "translateY(10px)" },
+        { opacity: 1, transform: "translateY(0)" }
+      ],
+      {
+        duration: 900,
+        easing: "ease",
+        fill: "forwards"
+      }
+    );
+
+    poemLineIndex++;
+
+    if (poemLineIndex >= stanza.length) {
+      poemStanzaIndex++;
+      poemLineIndex = 0;
+      poemTimer = setTimeout(showPoemLine, 3500);
+    } else {
+      poemTimer = setTimeout(showPoemLine, 3000);
+    }
+
+    return;
+  }
+
+  // MOBILE: cinematic fade
+  let line = poemContent.querySelector(".poem-line");
+
+  if (!line) {
+    line = document.createElement("p");
+    line.className = "poem-line";
+    line.textContent = stanza[poemLineIndex];
+    poemContent.replaceChildren(line);
+
+    line.animate(
+      [
+        { opacity: 0, transform: "translateY(18px)", filter: "blur(6px)" },
+        { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }
+      ],
+      {
+        duration: 1200,
+        easing: "ease",
+        fill: "forwards"
+      }
+    );
+
+    poemLineIndex++;
+
+    if (poemLineIndex >= stanza.length) {
+      poemStanzaIndex++;
+      poemLineIndex = 0;
+    }
+
+    poemTimer = setTimeout(showPoemLine, 3000);
+    return;
+  }
+
+  line.getAnimations().forEach(animation => animation.cancel());
+
+  const fadeOut = line.animate(
+    [
+      { opacity: 1, transform: "translateY(0)", filter: "blur(0)" },
+      { opacity: 0, transform: "translateY(-12px)", filter: "blur(6px)" }
+    ],
+    {
+      duration: 1000,
+      easing: "ease",
+      fill: "forwards"
+    }
+  );
+
+  fadeOut.onfinish = () => {
+    if (poemPaused) return;
+
+    line.textContent = stanza[poemLineIndex];
+
+    line.animate(
+      [
+        { opacity: 0, transform: "translateY(18px)", filter: "blur(6px)" },
+        { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }
+      ],
+      {
+        duration: 1200,
+        easing: "ease",
+        fill: "forwards"
+      }
+    );
+
+    poemLineIndex++;
+
+    if (poemLineIndex >= stanza.length) {
+      poemStanzaIndex++;
+      poemLineIndex = 0;
+    }
+
+    poemTimer = setTimeout(showPoemLine, 3000);
+  };
+}
+
+
+function finishPoem() {
+  clearTimeout(poemTimer);
+
+  poemHeading.textContent = "And Finally...";
+  poemPageNumber.textContent = "WITH ALL MY HEART";
+
+  poemContent.innerHTML = `
+    <p class="poem-line">
+      Semoga cerita yang berawal dari sebuah kebetulan ini
+    </p>
+    <p class="poem-line">
+      menjadi kisah yang tak lagi memiliki akhir. ♡
+    </p>
+  `;
+
+  poemStatus.textContent = "Written with all my love, just for you ♡";
+  poemPauseBtn.textContent = "Replay";
+  poemStarted = false;
+}
+
+function startPoem() {
+  clearTimeout(poemTimer);
+
+  poemStanzaIndex = 0;
+  poemLineIndex = 0;
+  poemPageCount = 1;
+  poemPaused = false;
+  poemStarted = true;
+
+  poemPauseBtn.textContent = "Pause";
+  poemStatus.textContent = "A little poem, made just for you ♡";
+
+  poemContent.innerHTML = "";
+  showPoemLine();
+}
+
+
+poemPauseBtn.addEventListener("click", () => {
+  if (!poemStarted) {
+    startPoem();
+    return;
+  }
+
+  if (poemPaused) {
+    poemPaused = false;
+    poemPauseBtn.textContent = "Pause";
+    showPoemLine();
+  } else {
+    poemPaused = true;
+    clearTimeout(poemTimer);
+    poemPauseBtn.textContent = "Continue";
+  }
+});
+
+poemReplayBtn.addEventListener("click", startPoem);
+
+// Mulai otomatis saat halaman puisi dibuka
+document.querySelectorAll('[data-go="poetry"]').forEach(button => {
+  button.addEventListener("click", () => {
+    startPoem();
+  });
 });
