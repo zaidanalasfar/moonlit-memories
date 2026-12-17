@@ -38,7 +38,28 @@ body {
   position: fixed;
   inset: 0;
   z-index: -3;
-  background: radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.95),transparent 30%),radial-gradient(ellipse at 85% 22%,rgba(255,214,232,.88),transparent 34%),radial-gradient(ellipse at 50% 90%,rgba(255,182,213,.58),transparent 42%),linear-gradient(135deg,#a8dcf8 0%,#f8e5f1 48%,#b9e5fb 100%);
+  background:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(255, 255, 255, 0.95),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(244, 190, 218, 0.48),
+      transparent 36%
+    ),
+    radial-gradient(
+      circle at 80% 85%,
+      rgba(184, 207, 245, 0.55),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      #fdf2f7 0%,
+      #f2eafb 48%,
+      #e6f1fc 100%
+    );
 }
 
 .sky-bg:after {
@@ -393,6 +414,7 @@ main {
 .polaroid {
   background: #fff;
   border: 0;
+  border-radius: 0 !important;
   padding: 10px 10px 18px;
   box-shadow: 0 12px 26px #527ca333;
   cursor: pointer;
@@ -403,6 +425,7 @@ main {
 }
 
 .polaroid img {
+  border-radius: 0 !important;
   width: 100%;
   aspect-ratio: 1/1;
   object-fit: cover;
@@ -424,8 +447,19 @@ main {
   transform: rotate(4deg);
 }
 
+.polaroid {
+  position: relative;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
 .polaroid:hover {
-  transform: rotate(0) translateY(-8px) scale(1.04);
+  transform: rotate(0) translateY(-10px) scale(1.035);
+  box-shadow: 0 18px 35px rgba(82, 124, 163, 0.25);
+}
+
+.polaroid span {
+  white-space: nowrap;
+  font-size: 19px;
 }
 
 .nav-row {
@@ -539,9 +573,6 @@ main {
   color: #fff;
 }
 
-.envelope.opened .envelope-flap {
-  transform: rotateX(180deg);
-}
 
 .letter-paper {
   position: absolute;
@@ -1142,9 +1173,6 @@ main {
   transform: scale(1.08);
 }
 
-.volume-btn.muted {
-  opacity: .5;
-}
 
 /* Mobile */
 
@@ -1191,11 +1219,11 @@ main {
 
 .video-gallery {
   width: min(950px, 100%);
-  margin: 45px auto;
+  margin: 10px auto 10px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 430px));
   justify-content: center;
-  gap: 30px;
+  gap: 24px;
   align-items: start;
 }
 
@@ -1257,7 +1285,7 @@ main {
 
 .video-frame h3 {
   color: var(--rose);
-  margin: 17px 7px 5px;
+  margin: 12px 7px 5px;
   font-family: "Cormorant Garamond", serif;
   font-size: 25px;
   font-weight: 600;
@@ -1525,31 +1553,43 @@ main {
 }
 
 /* =================================
-   MOONLIT MEMORIES - PAGE TRANSITION
+   MOONLIT MEMORIES - CINEMATIC TRANSITION
 ================================= */
 
 .screen.page-bounce {
-  animation: moonlitPageBounce 850ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: moonlitPageTransition 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform, filter;
 }
 
-@keyframes moonlitPageBounce {
+@keyframes moonlitPageTransition {
   0% {
     opacity: 0;
-    transform: translateY(45px) scale(0.94);
-  }
-
-  60% {
-    opacity: 1;
-    transform: translateY(-10px) scale(1.025);
-  }
-
-  80% {
-    transform: translateY(4px) scale(0.99);
+    transform: translateY(24px) scale(0.985);
+    filter: blur(5px);
   }
 
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Smooth entrance for page content */
+
+.screen.page-bounce > * {
+  animation: moonlitContentFade 800ms ease both;
+}
+
+@keyframes moonlitContentFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -1824,11 +1864,6 @@ main {
 /* MOBILE */
 
 @media (max-width: 600px) {
-  .player-btn {
-    width: 42px;
-    height: 42px;
-    font-size: 16px;
-  }
 
   .volume-btn {
     width: 42px;
@@ -2180,9 +2215,6 @@ main {
 
 /* Keep the expanded letter area tall enough on smaller screens. */
 @media (max-width: 700px) {
-  .letter-screen .envelope-wrap:has(.letter-paper.open) {
-    height: 700px;
-  }
 
   .letter-screen .letter-paper.open {
     width: 94%;
@@ -2510,24 +2542,11 @@ main {
   margin: 20px auto;
 }
 
-/* Transisi pergantian bait */
-.book-spread.turning {
-  animation: pageTurn .7s ease;
-}
+/* REALISTIC POETRY PAGE FLIP */
 
-@keyframes pageTurn {
-  0% {
-    opacity: 1;
-    transform: rotateY(0);
-  }
-  45% {
-    opacity: .2;
-    transform: rotateY(-8deg);
-  }
-  100% {
-    opacity: 1;
-    transform: rotateY(0);
-  }
+.right-page {
+  transform-origin: left center;
+  backface-visibility: hidden;
 }
 
 /* MOBILE */
@@ -2850,6 +2869,7 @@ body:has(#welcome.active) .music-player {
 }
 
 .scratch-canvas {
+  border-radius: 0 !important;
   position: absolute;
   z-index: 2;
   display: block;
@@ -2864,4 +2884,390 @@ body:has(#welcome.active) .music-player {
 .scratch-canvas.scratch-complete {
   opacity: 0;
   pointer-events: none;
+}
+
+
+/* ===== MODERN BUTTON REDESIGN ===== */
+
+.btn,
+button.btn {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 14px 28px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: background 0.25s ease,
+              color 0.25s ease,
+              transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+/* Tombol utama */
+.btn.primary,
+button.primary,
+.primary {
+  background: #e85d96 !important;
+  color: #ffffff !important;
+  border: 1px solid #e85d96 !important;
+  box-shadow: 0 5px 14px rgba(232, 93, 150, 0.18);
+}
+
+/* Tombol sekunder */
+.btn.secondary,
+button.secondary,
+.secondary {
+  background: #ffffff !important;
+  color: #bd4d7d !important;
+  border: 1px solid #efb5cd !important;
+  box-shadow: 0 3px 10px rgba(120, 80, 110, 0.06);
+}
+
+/* Tombol teks */
+.text-btn {
+  background: transparent !important;
+  color: #bd4d7d !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Efek hover */
+.btn:hover,
+button.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn.primary:hover,
+button.primary:hover,
+.primary:hover {
+  background: #d94b86 !important;
+  box-shadow: 0 7px 18px rgba(217, 75, 134, 0.22);
+}
+
+.btn.secondary:hover,
+button.secondary:hover,
+.secondary:hover {
+  background: #fff0f6 !important;
+  border-color: #e89abb !important;
+}
+
+/* Efek ketika ditekan */
+.btn:active,
+button.btn:active {
+  transform: scale(0.98);
+}
+
+/* Fokus keyboard */
+.btn:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgba(232, 93, 150, 0.25);
+  outline-offset: 3px;
+}
+
+/* Tombol nonaktif */
+.btn:disabled,
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== MODERN POEM CONTROL BUTTONS ===== */
+
+.poem-controls .btn {
+  min-width: 130px;
+  min-height: 54px;
+  padding: 14px 28px;
+  border-radius: 16px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  transition: all 0.25s ease;
+  box-shadow: 0 5px 14px rgba(49, 91, 134, 0.08);
+}
+
+.poem-controls .btn.primary {
+  background: #e85b96;
+  color: #fff;
+  border: 1px solid #e85b96;
+  box-shadow: 0 6px 16px rgba(232, 91, 150, 0.18);
+}
+
+.poem-controls .btn.secondary {
+  background: #fff;
+  color: #c34e83;
+  border: 1px solid #edc3d6;
+}
+
+.poem-controls .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 20px rgba(49, 91, 134, 0.12);
+}
+
+.poem-controls .btn:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 600px) {
+  .poem-controls .btn {
+    min-width: 115px;
+    min-height: 48px;
+    padding: 12px 20px;
+    font-size: 13px;
+  }
+}
+
+/* Rapikan jarak halaman puisi */
+.poetry-screen .book-container {
+  margin-bottom: 12px;
+}
+
+.poetry-status {
+  margin: 8px auto 10px;
+}
+
+/* Tombol Pause dan Replay */
+.poetry-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 18px;
+}
+
+.poetry-controls .btn {
+  min-width: auto;
+  padding: 8px 17px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.55);
+  color: #c65b91;
+  border: 1px solid rgba(220, 130, 175, 0.4);
+  box-shadow: none;
+  transition: all 0.25s ease;
+}
+
+.poetry-controls .btn:hover {
+  background: #e85d96;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 100, 155, 0.15);
+}
+
+/* Rapatkan tombol navigasi */
+.poetry-screen .nav-row {
+  margin-top: 0;
+}
+
+/* Modern Birthday Card */
+.greeting-card {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 30px;
+
+  box-shadow:
+    0 20px 60px rgba(100, 80, 130, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  padding: 55px 65px;
+  max-width: 850px;
+  margin: 0 auto;
+
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.greeting-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 28px 70px rgba(100, 80, 130, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@media (max-width: 768px) {
+  .greeting-card {
+    padding: 35px 22px;
+    border-radius: 24px;
+  }
+}
+
+/* =================================
+   MODERN CARD DESIGN - MOONLIT
+================================= */
+
+/* Card utama dan card login */
+.glass,
+.login-card,
+.greeting-card,
+.video-frame,
+.letter-paper {
+  background: rgba(255, 255, 255, 0.58) !important;
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    0 12px 40px rgba(90, 75, 120, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Greeting card */
+.greeting-card {
+  max-width: 760px;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Login card */
+.login-card {
+  border-radius: 24px !important;
+}
+
+/* Video card */
+.video-frame {
+  padding: 14px;
+}
+
+/* Photo cards */
+.polaroid {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 12px 30px rgba(90, 75, 120, 0.12) !important;
+  overflow: hidden;
+}
+
+/* Letter paper */
+.letter-paper {
+  border-radius: 18px !important;
+}
+
+/* Hover effect */
+.glass:hover,
+.login-card:hover,
+.greeting-card:hover,
+.video-frame:hover {
+  box-shadow: 0 18px 48px rgba(90, 75, 120, 0.13) !important;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .glass,
+  .login-card,
+  .greeting-card,
+  .video-frame,
+  .letter-paper {
+    border-radius: 20px !important;
+  }
+}
+/* =================================
+   MOONLIT MEMORIES - MODERN TYPOGRAPHY
+================================= */
+
+/* Font utama */
+body {
+  font-family: 'Poppins', sans-serif;
+  color: #53647d;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Judul utama */
+.brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(58px, 9vw, 104px);
+  font-weight: 600;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  color: #b94d83;
+  text-shadow: none;
+}
+
+/* Judul setiap halaman */
+.section-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(42px, 6vw, 62px);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: #cf6098;
+}
+
+/* Subjudul */
+.tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(27px, 4vw, 39px);
+  font-weight: 500;
+  color: #bd6795;
+}
+
+/* Label kecil di atas judul */
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3.5px;
+  color: #71849f;
+}
+
+/* Deskripsi */
+.intro,
+.message,
+.muted {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.95;
+  color: #64748b;
+}
+
+/* Judul kartu login */
+.login-card h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  color: #bd5689;
+}
+
+/* Judul ucapan ulang tahun */
+.big-script {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 600;
+  color: #d65b98;
+  letter-spacing: -0.5px;
+}
+
+/* Label kecil */
+.tiny-note,
+.hint {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8492a8;
+}
+
+/* Tampilan mobile */
+@media (max-width: 700px) {
+  .brand {
+    font-size: clamp(48px, 12vw, 72px);
+  }
+
+  .section-title {
+    font-size: clamp(36px, 9vw, 48px);
+  }
+
+  .intro,
+  .message,
+  .muted {
+    font-size: 12px;
+    line-height: 1.85;
+  }
 }
