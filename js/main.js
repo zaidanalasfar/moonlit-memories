@@ -60,6 +60,8 @@ function go(id) {
 // ===== DREAMY MUSIC PLAYER =====
 
 const audio = $('bgMusic');
+audio.loop = true;
+
 const playBtn = $('playBtn');
 const trackSelect = $('trackSelect');
 
@@ -660,6 +662,7 @@ const poemHeadings = [
 ];
 
 
+
 function showPoemLine() {
   if (poemPaused) return;
 
@@ -671,15 +674,41 @@ function showPoemLine() {
   const stanza = poemStanzas[poemStanzaIndex];
   const isMobile = window.matchMedia("(max-width: 700px)").matches;
 
-  // Judul bait
-  if (poemLineIndex === 0) {
-    poemHeading.textContent = poemHeadings[poemStanzaIndex];
+// Judul bait
+if (poemLineIndex === 0) {
+
+  // Efek halaman buku dibalik
+if (poemStanzaIndex > 0 && !isMobile) {
+  const rightPage = document.querySelector('.right-page');
+
+  rightPage.animate(
+    [
+      {
+        transform: 'perspective(1000px) rotateY(0deg)',
+        opacity: 1
+      },
+      {
+        transform: 'perspective(1000px) rotateY(-75deg)',
+        opacity: 0.5
+      },
+      {
+        transform: 'perspective(1000px) rotateY(0deg)',
+        opacity: 1
+      }
+    ],
+    {
+      duration: 1100,
+      easing: 'ease-in-out'
+    }
+  );
+}
+
+  poemHeading.textContent = poemHeadings[poemStanzaIndex];
 
     if (isMobile) {
       poemPageNumber.textContent =
         "PAGE " + String(poemStanzaIndex + 1).padStart(2, "0");
     } else {
-      // Bait baru dimulai pada halaman baru
       if (poemStanzaIndex > 0) {
         poemPageCount++;
       }
@@ -691,7 +720,6 @@ function showPoemLine() {
     }
   }
 
-  // DESKTOP: buku dengan fade-in dan pergantian halaman otomatis
   if (!isMobile) {
     const line = document.createElement("p");
     line.className = "poem-line";
@@ -699,20 +727,16 @@ function showPoemLine() {
 
     poemContent.appendChild(line);
 
-    // Periksa apakah kalimat melebihi ruang halaman
     if (poemContent.scrollHeight > poemContent.clientHeight) {
       line.remove();
 
-      // Pindah ke halaman berikutnya
       poemPageCount++;
       poemPageNumber.textContent =
         "PAGE " + String(poemPageCount).padStart(2, "0");
 
-      poemContent.replaceChildren();
-      poemContent.appendChild(line);
+      poemContent.replaceChildren(line);
     }
 
-    // Animasi fade-in
     line.animate(
       [
         { opacity: 0, transform: "translateY(10px)" },
@@ -738,7 +762,6 @@ function showPoemLine() {
     return;
   }
 
-  // MOBILE: cinematic fade
   let line = poemContent.querySelector(".poem-line");
 
   if (!line) {
@@ -811,6 +834,7 @@ function showPoemLine() {
     poemTimer = setTimeout(showPoemLine, 3000);
   };
 }
+
 
 
 function finishPoem() {
