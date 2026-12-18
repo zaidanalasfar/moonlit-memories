@@ -2542,12 +2542,6 @@ main {
   margin: 20px auto;
 }
 
-/* REALISTIC POETRY PAGE FLIP */
-
-.right-page {
-  transform-origin: left center;
-  backface-visibility: hidden;
-}
 
 /* MOBILE */
 @media (max-width: 700px) {
@@ -2719,11 +2713,6 @@ main {
   .poetry-controls {
     margin: 15px auto 25px;
   }
-
-  .book-spread.turning {
-    animation: none;
-  }
-
 }
 
 /* Pisahkan halaman puisi dari halaman sebelumnya */

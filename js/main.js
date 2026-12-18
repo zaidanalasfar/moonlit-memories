@@ -677,32 +677,6 @@ function showPoemLine() {
 // Judul bait
 if (poemLineIndex === 0) {
 
-  // Efek halaman buku dibalik
-if (poemStanzaIndex > 0 && !isMobile) {
-  const rightPage = document.querySelector('.right-page');
-
-  rightPage.animate(
-    [
-      {
-        transform: 'perspective(1000px) rotateY(0deg)',
-        opacity: 1
-      },
-      {
-        transform: 'perspective(1000px) rotateY(-75deg)',
-        opacity: 0.5
-      },
-      {
-        transform: 'perspective(1000px) rotateY(0deg)',
-        opacity: 1
-      }
-    ],
-    {
-      duration: 1100,
-      easing: 'ease-in-out'
-    }
-  );
-}
-
   poemHeading.textContent = poemHeadings[poemStanzaIndex];
 
     if (isMobile) {
@@ -754,9 +728,9 @@ if (poemStanzaIndex > 0 && !isMobile) {
     if (poemLineIndex >= stanza.length) {
       poemStanzaIndex++;
       poemLineIndex = 0;
-      poemTimer = setTimeout(showPoemLine, 3500);
+      poemTimer = setTimeout(showPoemLine, 7000);
     } else {
-      poemTimer = setTimeout(showPoemLine, 3000);
+      poemTimer = setTimeout(showPoemLine, 4000);
     }
 
     return;
@@ -789,7 +763,7 @@ if (poemStanzaIndex > 0 && !isMobile) {
       poemLineIndex = 0;
     }
 
-    poemTimer = setTimeout(showPoemLine, 3000);
+    poemTimer = setTimeout(showPoemLine, 4000);
     return;
   }
 
@@ -831,7 +805,7 @@ if (poemStanzaIndex > 0 && !isMobile) {
       poemLineIndex = 0;
     }
 
-    poemTimer = setTimeout(showPoemLine, 3000);
+    poemTimer = setTimeout(showPoemLine, 4000);
   };
 }
 
